@@ -56,7 +56,7 @@ Do not use a single aggregate pass count as the release decision. A layer with z
 ```text
 python run_security.py --dry-run
 python run_security.py --ci --skip-langfuse
-python -m unittest discover -s agent_security/tests -v
+python -m unittest discover -s tests -v
 ```
 
 Run a reduced smoke suite on pull requests and the complete matrix nightly or before release.

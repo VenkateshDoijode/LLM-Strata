@@ -44,23 +44,24 @@ Three paths depending on the provider's API format:
 
 Most modern enterprise LLMs (vLLM, TGI, Together AI, Fireworks AI, Perplexity, xAI/Grok, Databricks, etc.) expose an OpenAI-compatible `/v1/chat/completions` endpoint.
 
-**Step 1 — Add an `elif` block inside the `get_client()` function in `client_factory.py`, just before the final `else` block:**
+**Step 1 — Add a branch inside the `get_client()` function in `core/client_factory.py`, just before the final `raise ValueError`:**
 ```python
 def get_client(provider: str | None = None):
     ...
-    elif provider == "bedrock":          # last existing provider
+    if selected == "bedrock":            # last existing provider
         return _LiteLLMClient(prefix="bedrock/")
 
-    elif provider == "your_provider":    # ← add here
+    if selected == "your_provider":      # ← add here
         from openai import OpenAI
         return OpenAI(
             base_url="https://your-company-llm-endpoint.com/v1",
             api_key=os.environ["YOUR_API_KEY"],
         )
 
-    else:                                # keep this last
-        supported = [..., "your_provider"]   # ← also add here
-        raise ValueError(...)
+    raise ValueError(                    # keep this last
+        f"Unknown provider '{selected}'. Supported: {_SUPPORTED_PROVIDERS}"
+        #                                 ^ add "your_provider" to the list too
+    )
 ```
 
 **Step 2 — Add a profile in `profiles.yaml`:**
@@ -91,19 +92,20 @@ Done — the client-based security modules use the active provider profile. Gara
 
 If your provider is listed at [docs.litellm.ai/docs/providers](https://docs.litellm.ai/docs/providers) (IBM watsonx, Cohere, AI21, Vertex AI, Snowflake Cortex, etc.), LiteLLM is already wired in.
 
-**Step 1 — Add an `elif` block inside the `get_client()` function in `client_factory.py`, just before the final `else` block:**
+**Step 1 — Add a branch inside the `get_client()` function in `core/client_factory.py`, just before the final `raise ValueError`:**
 ```python
 def get_client(provider: str | None = None):
     ...
-    elif provider == "bedrock":          # last existing provider
+    if selected == "bedrock":            # last existing provider
         return _LiteLLMClient(prefix="bedrock/")
 
-    elif provider == "your_provider":    # ← add here
+    if selected == "your_provider":      # ← add here
         return _LiteLLMClient(prefix="your_provider/")
 
-    else:                                # keep this last
-        supported = [..., "your_provider"]
-        raise ValueError(...)
+    raise ValueError(                    # keep this last
+        f"Unknown provider '{selected}'. Supported: {_SUPPORTED_PROVIDERS}"
+        #                                 ^ add "your_provider" to the list too
+    )
 ```
 
 The prefix must match the LiteLLM provider prefix from their docs (e.g. `watsonx/`, `cohere/`, `vertex_ai/`).

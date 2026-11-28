@@ -42,9 +42,9 @@ module YAML configuration
         |
 profiles.yaml + ACTIVE_PROFILE
         |
-env_loader.py loads credentials
+core/env_loader.py loads credentials
         |
-client_factory.py creates an OpenAI-compatible client
+core/client_factory.py creates an OpenAI-compatible client
         |
 target model / evaluator / attacker / scorer
         |
